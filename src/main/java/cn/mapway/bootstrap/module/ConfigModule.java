@@ -8,8 +8,11 @@ import org.nutz.dao.Dao;
 import org.nutz.ioc.loader.annotation.Inject;
 import org.nutz.ioc.loader.annotation.IocBean;
 import org.nutz.lang.util.NutMap;
+import org.nutz.mvc.adaptor.JsonAdaptor;
+import org.nutz.mvc.annotation.AdaptBy;
 import org.nutz.mvc.annotation.At;
 import org.nutz.mvc.annotation.Ok;
+import org.nutz.mvc.annotation.Param;
 
 /**
  * 配置模块
@@ -36,6 +39,18 @@ public class ConfigModule {
     public NutMap query() {
         TargetConfig config = ConfigService.readTargetConfig();
         return new NutMap("ok", true).setv("data", config);
+    }
+
+    @ApiOperation(value = "保存配置信息", notes = "", httpMethod = "POST")
+    @At
+    @AdaptBy(type= JsonAdaptor.class)
+    public NutMap save(TargetConfig config) {
+        TargetConfig config1 = ConfigService.writeConfig(config);
+        if (config1 != null) {
+            return new NutMap("ok", true).setv("data", config);
+        } else {
+            return new NutMap("ok", false).setv("message", "写入数据错误");
+        }
     }
     
     /*@At
